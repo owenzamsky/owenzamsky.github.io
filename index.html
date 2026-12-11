@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owen Zamsky portfolio</title>
+<meta name="claude:search" content="A personal portfolio website for an environmental studies graduate, with professional experience, research projects, a photography gallery, writing samples and skills. Warm earth-toned field-journal look with large photographs of gardens and urban farms. Resembles a one-page personal site or online CV.">
+<meta name="description" content="Owen Zamsky: environmental policy, food systems and environmental justice.">
+<!-- Fonts: change the names here if you change them in style.css -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,400&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!--
+  You normally don't need to edit this file.
+  All the words are in content.js, and the colors and fonts are in style.css.
+-->
+<nav><div class="wrap"><b id="navname">Owen Zamsky</b><div class="links">
+  <a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#photography">Photography</a><a href="#writing">Writing</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
+</div></div></nav>
+
+<header class="band hero"><div class="wrap">
+  <div>
+    <h1 id="name"></h1>
+    <div class="tag" id="tagline"></div>
+    <p id="intro"></p>
+    <ul class="nums" id="highlights"></ul>
+    <div class="buttons" id="topbuttons"></div>
+  </div>
+  <figure id="hero"></figure>
+</div></header>
+
+<section class="band alt" id="experience"><div class="wrap">
+  <h2>Experience</h2>
+  <p class="lede">Policy, international development and hands-on restoration work.</p>
+  <div id="jobs"></div>
+</div></section>
+
+<section class="band" id="projects"><div class="wrap">
+  <h2>Research and projects</h2>
+  <p class="lede">Coursework at Skidmore College and independent work, with links to the originals.</p>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band alt" id="photography"><div class="wrap">
+  <h2>Photography</h2>
+  <p class="lede">Original photographs from fieldwork and time outdoors.</p>
+  <div class="gallery" id="gallery"></div>
+</div></section>
+
+<section class="band" id="writing"><div class="wrap">
+  <h2>More writing</h2>
+  <ul class="writing" id="writinglist"></ul>
+</div></section>
+
+<section class="band alt" id="skills"><div class="wrap">
+  <h2>Education, skills and languages</h2>
+  <div class="cols">
+    <div><h3>Education</h3><div id="edu"></div></div>
+    <div><h3>Skills</h3><ul id="skilllist"></ul></div>
+    <div><h3>Languages</h3><div class="lang" id="langs"></div>
+      <h3 style="margin-top:22px">Certifications</h3><ul id="certs"></ul></div>
+  </div>
+</div></section>
+
+<footer class="band" id="contact"><div class="wrap">
+  <h2>Get in touch</h2>
+  <p id="contactnote"></p>
+  <div class="buttons" id="contactbuttons"></div>
+  <small>Linked documents open in Google Drive.</small>
+</div></footer>
+
+<script src="content.js"></script>
+<script>
+{
+  const S = window.SITE;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const $ = id => document.getElementById(id);
+  const links = l => (l && l.length) ? '<div class="doclinks">' + l.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('') + '</div>' : '';
+  const img = (src, alt) => src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : '';
+
+  document.title = S.name + ' portfolio';
+  $('navname').textContent = S.name;
+  $('name').textContent = S.name;
+  $('tagline').textContent = S.tagline;
+  $('intro').textContent = S.intro;
+  $('highlights').innerHTML = S.highlights.map(h => `<li><strong>${esc(h.number)}</strong>${esc(h.label)}</li>`).join('');
+  const mail = `<a class="btn" href="mailto:${esc(S.email)}">${esc(S.email)}</a>`;
+  const li = `<a class="btn light" href="${esc(S.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`;
+  $('topbuttons').innerHTML = mail + li;
+  $('hero').innerHTML = S.heroPhoto ? `<img src="${esc(S.heroPhoto)}" alt="${esc(S.heroCaption)}"><figcaption>${esc(S.heroCaption)}</figcaption>` : '';
+
+  $('jobs').innerHTML = S.jobs.map(j => `<div class="job">
+    <div><div class="when">${esc(j.dates)}</div><div class="where">${esc(j.place)}</div></div>
+    <div><h3>${esc(j.org)}</h3><div class="title">${esc(j.title)}</div>
+    <ul>${j.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${links(j.links)}</div></div>`).join('');
+
+  $('grid').innerHTML = S.projects.map((p, i) => {
+    const facts = (p.facts || []).length ? '<div class="facts">' + p.facts.map(([n, d]) => `<div><strong>${esc(n)}</strong>${esc(d)}</div>`).join('') + '</div>' : '';
+    const tags = '<ul class="tags">' + (p.tags || []).map(t => `<li>${esc(t)}</li>`).join('') + '</ul>';
+    return `<article class="card${i === 0 ? ' big' : ''}">${img(p.photo, p.title)}<div class="body">
+      <div class="label">${esc(p.label)}</div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${facts}${tags}${links(p.links)}</div></article>`;
+  }).join('');
+
+  $('gallery').innerHTML = S.photos.map(p => `<figure>${img(p.src, p.caption)}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('');
+  $('writinglist').innerHTML = S.writing.map(w => `<li><a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.title)}</a><span>${esc(w.note)}</span></li>`).join('');
+  $('edu').innerHTML = S.education.map(e => `<p><b>${esc(e.school)}</b>, ${esc(e.place)}<br>${esc(e.detail)}</p>`).join('');
+  $('skilllist').innerHTML = S.skills.map(s => `<li>${esc(s)}</li>`).join('');
+  $('langs').innerHTML = S.languages.map(l => `<div><span>${esc(l.name)}</span><span class="bar"><i style="width:${Number(l.bar) || 0}%"></i></span><span>${esc(l.level)}</span></div>`).join('');
+  $('certs').innerHTML = S.certifications.map(c => `<li>${esc(c)}</li>`).join('');
+  $('contactnote').textContent = `Based in ${S.location}. ${S.contactNote}`;
+  $('contactbuttons').innerHTML = mail +
+    `<a class="btn" href="tel:${esc(S.phone.replace(/[^0-9+]/g, ''))}">${esc(S.phone)}</a>` +
+    `<a class="btn" href="${esc(S.linkedin)}" target="_blank" rel="noopener">${esc(S.linkedin.replace(/^https?:\/\/(www\.)?/, ''))}</a>`;
+}
+</script>
+</body>
+</html>
